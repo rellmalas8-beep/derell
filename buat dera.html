@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surat Cinta untuk Dera ✨💖</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fcb69f);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Poppins", sans-serif;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .envelope {
+      width: 200px;
+      height: 150px;
+      background: #ff4d6d;
+      position: relative;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+      transition: transform 0.3s;
+      z-index: 2;
+    }
+
+    .envelope:hover {
+      transform: scale(1.05);
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 100px solid transparent;
+      border-right: 100px solid transparent;
+      border-bottom: 80px solid #ff6b81;
+      transition: transform 0.5s ease;
+      transform-origin: top;
+    }
+
+    .letter {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: white;
+      border-radius: 8px;
+      transform: translateY(100%);
+      opacity: 0;
+      padding: 15px;
+      text-align: center;
+      transition: all 0.8s ease;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+
+    .open .flap {
+      transform: rotateX(180deg);
+    }
+
+    .open .letter {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: #ff4d6d;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 1rem;
+      color: #333;
+    }
+
+    /* Hati jatuh */
+    .heart {
+      position: fixed;
+      top: -10px;
+      color: #ff4d6d;
+      font-size: 20px;
+      animation: fall 5s linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+      }
+    }
+
+    /* Canvas untuk kembang api */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="letter">
+      <h1>buat deraa 💌</h1>
+      <p>
+        dera...  
+       abi mintaa maaf nyaa abi selalu sibuk sok ngegen wae sok kasar kakamu maaf nyaa
+      </p>
+    </div>
+  </div>
+
+  <!-- Musik Romantis -->
+  <audio autoplay loop>
+    <source src="https://www.mfiles.co.uk/mp3-downloads/romantic-piano.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const envelope = document.getElementById("envelope");
+
+    envelope.addEventListener("click", () => {
+      envelope.classList.toggle("open");
+
+      // Efek hati berhamburan saat surat dibuka
+      for (let i = 0; i < 15; i++) {
+        setTimeout(createHeart, i * 200);
+      }
+
+      // Nyalain kembang api kalau surat dibuka
+      if (envelope.classList.contains("open")) {
+        launchFireworks();
+      }
+    });
+
+    // hati jatuh terus menerus
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.innerHTML = "💖";
+      heart.classList.add("heart");
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = Math.random() * 20 + 15 + "px";
+      heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 5000);
+    }
+    setInterval(createHeart, 600);
+
+    // 🎆 Kembang api cinta
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Firework {
+      constructor() {
+        this.x = random(0, canvas.width);
+        this.y = canvas.height;
+        this.color = ["#ff4d6d", "#ff6ec4", "#7873f5"][Math.floor(Math.random() * 3)];
+        this.particles = [];
+        this.exploded = false;
+      }
+
+      explode() {
+        for (let i = 0; i < 50; i++) {
+          this.particles.push({
+            x: this.x,
+            y: this.y,
+            angle: random(0, Math.PI * 2),
+            speed: random(1, 6),
+            alpha: 1
+          });
+        }
+        this.exploded = true;
+      }
+
+      draw() {
+        if (!this.exploded) {
+          this.y -= 5;
+          if (this.y < random(canvas.height / 4, canvas.height / 2)) {
+            this.explode();
+          }
+        } else {
+          this.particles.forEach(p => {
+            p.x += Math.cos(p.angle) * p.speed;
+            p.y += Math.sin(p.angle) * p.speed;
+            p.alpha -= 0.02;
+            ctx.fillStyle = this.color;
+            ctx.globalAlpha = p.alpha;
+            ctx.fillText("💖", p.x, p.y);
+          });
+        }
+      }
+    }
+
+    let fireworks = [];
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      fireworks.forEach((fw, i) => {
+        fw.draw();
+        if (fw.exploded && fw.particles.every(p => p.alpha <= 0)) {
+          fireworks.splice(i, 1);
+        }
+      });
+      requestAnimationFrame(animate);
+    }
+
+    function launchFireworks() {
+      setInterval(() => {
+        fireworks.push(new Firework());
+      }, 800);
+    }
+
+    ctx.font = "20px Arial";
+    animate();
+  </script>
+</body>
+</html>
